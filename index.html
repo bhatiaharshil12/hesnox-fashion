@@ -1,3 +1,163 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HESNOX FASHION</title>
-<style>body{margin:0;font-family:Georgia,serif;background:#fff;color:#111;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}h1{letter-spacing:.35em;font-size:clamp(28px,6vw,56px)}p{color:#b08d2f;letter-spacing:.25em;text-transform:uppercase;font-size:13px}.line{width:80px;height:2px;background:#b08d2f;margin:24px auto}</style></head>
-<body><div><h1>HESNOX</h1><div class="line"></div><p>Fashion &bull; Coming Soon</p></div></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HESNOX FASHION — Premium Clothing</title>
+<meta name="description" content="HESNOX FASHION premium clothing brand. T-shirts, shirts and hoodies.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#fff;color:#111}
+a{color:inherit;text-decoration:none}button{cursor:pointer}
+.top{background:#111;color:#d4af37;text-align:center;padding:8px;font-size:12px;letter-spacing:.2em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:9}
+.logo{font-family:Georgia,serif;font-size:28px;letter-spacing:.35em}.logo span{color:#b08d2f}
+.links{display:flex;gap:22px;font-size:14px;flex-wrap:wrap}.links button{background:none;border:0;font-size:14px}
+.hero{padding:70px 5%;text-align:center;background:linear-gradient(180deg,#fff,#faf7ef)}
+.hero h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,76px);margin:10px 0;letter-spacing:.08em}
+.hero p{color:#666;letter-spacing:.25em;text-transform:uppercase;font-size:13px}
+.btn{background:#111;color:#fff;border:0;padding:13px 28px;border-radius:999px;font-weight:600}
+.btn.gold{background:#b08d2f}.btn.light{background:#fff;color:#111;border:1px solid #ddd}
+section{padding:40px 5%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px}
+.card{border:1px solid #eee;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+.card img{width:100%;height:300px;object-fit:cover}.card div{padding:16px}
+.price{font-weight:800}.mrp{color:#999;text-decoration:line-through;margin-left:8px}.off{color:#0a7a42;margin-left:8px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.box{background:#fff;border-radius:20px;padding:26px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;padding:10px;text-align:left;font-size:14px}
+.badge{background:#faf3df;color:#8a6d1f;padding:3px 9px;border-radius:999px;font-size:12px}
+footer{background:#111;color:#fff;padding:40px 5%;text-align:center;margin-top:40px}
+.hidden{display:none}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+@media(max-width:700px){.links{gap:12px}.logo{font-size:20px}}
+</style></head><body>
+<div class="top">FREE DELIVERY ON ORDERS ABOVE ₹999</div>
+<nav><div class="logo">HES<span>NOX</span></div>
+<div class="links">
+<button onclick="show('home')">Home</button><button onclick="filterCat('All')">All Products</button>
+<button onclick="filterCat('T-Shirt')">T-Shirts</button><button onclick="filterCat('Shirt')">Shirts</button>
+<button onclick="filterCat('Hoodie')">Hoodies</button>
+<button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+<button id="userBtn" onclick="openLogin()">Login</button>
+<button onclick="openAdminLogin()">Admin</button>
+</div></nav>
+
+<main id="home">
+<div class="hero"><p>Premium Clothing Brand</p><h1>WEAR THE<br>CONFIDENCE</h1>
+<p>T-Shirts • Shirts • Hoodies</p><br><button class="btn gold" onclick="filterCat('All')">Shop Now</button></div>
+<section><h2 id="shopTitle">All Products</h2>
+<div class="row"><input id="search" placeholder="Search products..." oninput="render()">
+<select id="sort" onchange="render()"><option value="">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
+<div class="grid" id="products"></div></section>
+</main>
+
+<section id="admin" class="hidden">
+<h2>Admin Panel</h2><p id="stats"></p>
+<div class="row"><button class="btn" onclick="adminTab('products')">Products</button>
+<button class="btn light" onclick="adminTab('orders')">Orders</button>
+<button class="btn light" onclick="logoutAdmin()">Logout Admin</button></div>
+<div id="adminProducts">
+<h3>Add / Edit Product</h3>
+<input type="hidden" id="pId">
+<div class="row"><input id="pName" placeholder="Product name">
+<select id="pCat"><option>T-Shirt</option><option>Shirt</option><option>Hoodie</option></select></div>
+<div class="row"><input id="pPrice" type="number" placeholder="Selling price ₹">
+<input id="pMrp" type="number" placeholder="MRP ₹"><input id="pStock" type="number" placeholder="Stock"></div>
+<input id="pImg" placeholder="Product image URL">
+<textarea id="pDesc" placeholder="Description"></textarea>
+<button class="btn gold" onclick="saveProduct()">Save Product</button>
+<h3>All Products</h3><div id="adminList"></div></div>
+<div id="adminOrders" class="hidden"><h3>All Orders</h3><div id="orderList"></div></div>
+</section>
+
+<section id="myorders" class="hidden"><h2>My Orders</h2><div id="myOrderList"></div>
+<button class="btn light" onclick="show('home')">Continue Shopping</button></section>
+
+<footer><div class="logo">HES<span>NOX</span></div><p>Premium fashion, made for you.</p><p>© 2026 HESNOX FASHION</p></footer>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+const imgs={
+'T-Shirt':['photo-1521572163474-6864f9cf17ab','photo-1576566588028-4147f3842f27','photo-1583743814966-8936f5b7be1a','photo-1618354691373-d851c5c3a990'],
+'Shirt':['photo-1596755094514-f87e34085b2c','photo-1602810318383-e386cc2a3ccf','photo-1620012253295-c15cc3e65df4','photo-1562157873-818bc0726f68'],
+'Hoodie':['photo-1556821840-3a63f95609a7','photo-1578681994506-b8f463449011','photo-1509942774463-acf339cf87d5','photo-1620799140408-edc6dcb6d633']};
+function seed(){let a=[],cats=['T-Shirt','Shirt','Hoodie'],names={'T-Shirt':['Oversized','Graphic','Plain','Premium','Street','Classic','Vintage','Essential'],'Shirt':['Oxford','Checked','Linen','Formal','Casual','Denim','Printed','Slim Fit'],'Hoodie':['Oversized','Zip','Pullover','Graphic','Premium','Street','Fleece','Classic']};
+cats.forEach(c=>names[c].forEach((n,i)=>{let price=499+i*100+(c=='Hoodie'?500:c=='Shirt'?300:0);
+a.push({id:c+i,name:'HESNOX '+n+' '+c,cat:c,price:price,mrp:Math.round(price*1.8),stock:20+i,desc:'Premium quality '+c.toLowerCase()+' with comfortable fit and luxury finish.',img:'https://images.unsplash.com/'+imgs[c][i%4]+'?auto=format&fit=crop&w=800&q=80'})}));return a}
+let products=JSON.parse(localStorage.getItem('hx_products')||'null')||seed();
+let cart=JSON.parse(localStorage.getItem('hx_cart')||'[]');
+let orders=JSON.parse(localStorage.getItem('hx_orders')||'[]');
+let user=JSON.parse(localStorage.getItem('hx_user')||'null');
+let cat='All';
+const save=()=>{localStorage.setItem('hx_products',JSON.stringify(products));localStorage.setItem('hx_cart',JSON.stringify(cart));localStorage.setItem('hx_orders',JSON.stringify(orders));localStorage.setItem('hx_user',JSON.stringify(user))};
+const $=id=>document.getElementById(id);
+function show(x){['home','admin','myorders'].forEach(i=>$(i).classList.toggle('hidden',i!=x));window.scrollTo(0,0)}
+function filterCat(c){cat=c;$('shopTitle').textContent=c=='All'?'All Products':c+'s';show('home');render()}
+function render(){let q=($('search').value||'').toLowerCase(),list=products.filter(p=>(cat=='All'||p.cat==cat)&&p.name.toLowerCase().includes(q));
+if($('sort').value=='low')list.sort((a,b)=>a.price-b.price);if($('sort').value=='high')list.sort((a,b)=>b.price-a.price);
+$('products').innerHTML=list.map(p=>`<div class="card"><img src="${p.img}" onerror="this.src='https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'"><div>
+<span class="badge">${p.cat}</span><h3>${p.name}</h3><p>${p.desc}</p>
+<p><span class="price">₹${p.price}</span><span class="mrp">₹${p.mrp}</span><span class="off">${Math.round((1-p.price/p.mrp)*100)}% OFF</span></p>
+<p>${p.stock>0?'In stock: '+p.stock:'Out of stock'}</p>
+<div class="row"><button class="btn light" onclick="addCart('${p.id}')">Add to Cart</button>
+<button class="btn gold" onclick="buyNow('${p.id}')">Buy Now</button></div></div></div>`).join('')||'<p>No products found.</p>';
+$('cartCount').textContent=cart.reduce((s,i)=>s+i.qty,0);
+$('userBtn').textContent=user?('Hi, '+user.name):'Login';save()}
+function openModal(h){$('modalBox').innerHTML=h;$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none'}
+$('modal').onclick=e=>{if(e.target.id=='modal')closeModal()};
+function addCart(id){let p=products.find(x=>x.id==id);openModal(`<h2>${p.name}</h2><img src="${p.img}" style="width:100%;height:260px;object-fit:cover;border-radius:14px">
+<label>Size</label><select id="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+<label>Colour</label><select id="colour"><option>Black</option><option>White</option><option>Beige</option><option>Olive</option></select>
+<label>Quantity</label><input id="qty" type="number" value="1" min="1">
+<button class="btn gold" style="width:100%" onclick="confirmCart('${id}')">Add to Cart — ₹${p.price}</button>`)}
+function confirmCart(id){cart.push({id,size:$('size').value,colour:$('colour').value,qty:+$('qty').value});closeModal();render();alert('Added to cart')}
+function buyNow(id){if(!user){openLogin(id);return}addCart(id);setTimeout(()=>{let b=document.querySelector('#modalBox .btn');b.textContent='Continue to Checkout';b.onclick=()=>{confirmCart(id);openCheckout()}},50)}
+function openLogin(next){openModal(`<h2>Buyer Login</h2><input id="lname" placeholder="Full name"><input id="lphone" placeholder="Mobile number">
+<input id="lemail" placeholder="Email"><button class="btn gold" style="width:100%" onclick="doLogin('${next||''}')">Login / Create Account</button>
+<p>Demo login: any name, mobile and email.</p>`)}
+function doLogin(next){if(!$('lname').value||!$('lphone').value)return alert('Name and mobile required');
+user={name:$('lname').value,phone:$('lphone').value,email:$('lemail').value};closeModal();render();
+if(next)buyNow(next);else showMyOrders()}
+function openCart(){if(!cart.length)return openModal('<h2>Cart is empty</h2><button class="btn" onclick="closeModal()">Shop Now</button>');
+let total=0,rows=cart.map((i,x)=>{let p=products.find(y=>y.id==i.id);total+=p.price*i.qty;
+return `<tr><td>${p.name}<br>${i.size} • ${i.colour}</td><td>x${i.qty}</td><td>₹${p.price*i.qty}</td><td><button onclick="cart.splice(${x},1);save();render();openCart()">Remove</button></td></tr>`}).join('');
+openModal(`<h2>Shopping Cart</h2><table>${rows}</table><h3>Total: ₹${total}</h3>
+<button class="btn gold" style="width:100%" onclick="openCheckout()">Checkout</button>`)}
+function openCheckout(){if(!user)return openLogin();
+let total=cart.reduce((s,i)=>s+products.find(p=>p.id==i.id).price*i.qty,0),del=total>=999?0:79;
+openModal(`<h2>Checkout</h2><input id="cname" value="${user.name}" placeholder="Full name">
+<input id="cphone" value="${user.phone}" placeholder="Mobile"><input id="cemail" value="${user.email||''}" placeholder="Email">
+<input id="chouse" placeholder="House / Flat number"><input id="cstreet" placeholder="Street address">
+<input id="cland" placeholder="Landmark"><div class="row"><input id="ccity" placeholder="City"><input id="cstate" placeholder="State"><input id="cpin" placeholder="PIN code"></div>
+<p>Subtotal ₹${total} • Delivery ₹${del} • <b>Total ₹${total+del}</b></p>
+<label>Payment</label><select id="pay"><option>Cash on Delivery (COD)</option><option>Online Payment (Razorpay)</option></select>
+<button class="btn gold" style="width:100%" onclick="placeOrder(${total+del})">Place Order</button>`)}
+function placeOrder(total){if(!$('chouse').value||!$('ccity').value||!$('cpin').value)return alert('Delivery details required');
+let oid='HX'+Date.now().toString().slice(-8);
+orders.unshift({id:oid,user:user,items:cart,total:total,pay:$('pay').value,status:'Pending',
+address:$('chouse').value+', '+$('cstreet').value+', '+$('ccity').value+', '+$('cstate').value+' - '+$('cpin').value,date:new Date().toLocaleString()});
+cart=[];save();render();
+openModal(`<h2>🎉 Order Confirmed!</h2><p>Order ID: <b>${oid}</b></p><p>Total: ₹${total}</p><p>Payment: ${orders[0].pay}</p>
+<p>SMS confirmation will be sent to ${user.phone}.</p><button class="btn gold" onclick="closeModal();showMyOrders()">View My Orders</button>`)}
+function showMyOrders(){show('myorders');let mine=orders.filter(o=>user&&o.user.phone==user.phone);
+$('myOrderList').innerHTML=mine.length?mine.map(o=>`<div class="card"><div><h3>${o.id}</h3><p>${o.date}</p><p>Total ₹${o.total} • ${o.pay}</p><span class="badge">${o.status}</span><p>${o.address}</p></div></div>`).join(''):'<p>No orders yet.</p>'}
+function openAdminLogin(){if(sessionStorage.getItem('hx_admin'))return openAdmin();
+openModal(`<h2>Seller Admin Login</h2><input id="aid" placeholder="Admin ID"><input id="apass" type="password" placeholder="Password">
+<button class="btn gold" style="width:100%" onclick="doAdmin()">Login</button><p>Demo admin: <b>admin</b> / <b>hesnox123</b></p>`)}
+function doAdmin(){if($('aid').value=='admin'&&$('apass').value=='hesnox123'){sessionStorage.setItem('hx_admin','1');closeModal();openAdmin()}else alert('Wrong admin ID or password')}
+function logoutAdmin(){sessionStorage.removeItem('hx_admin');show('home')}
+function openAdmin(){show('admin');adminTab('products');
+$('stats').innerHTML=`Products: <b>${products.length}</b> • Orders: <b>${orders.length}</b> • Sales: <b>₹${orders.reduce((s,o)=>s+o.total,0)}</b>`}
+function adminTab(t){$('adminProducts').classList.toggle('hidden',t!='products');$('adminOrders').classList.toggle('hidden',t!='orders');
+if(t=='products')$('adminList').innerHTML='<table><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr>'+
+products.map(p=>`<tr><td>${p.name}</td><td>₹${p.price}</td><td>${p.stock}</td><td><button onclick="editProduct('${p.id}')">Edit</button> <button onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('')+'</table>';
+else $('orderList').innerHTML=orders.length?orders.map((o,x)=>`<div class="card"><div><h3>${o.id} — ₹${o.total}</h3>
+<p>${o.user.name} • ${o.user.phone}</p><p>${o.address}</p><p>${o.items.map(i=>{let p=products.find(y=>y.id==i.id);return (p?p.name:i.id)+' ('+i.size+', '+i.colour+') x'+i.qty}).join('<br>')}</p>
+<select onchange="orders[${x}].status=this.value;save();alert('Status updated')">
+${['Pending','Confirmed','Processing','Shipped','Out for Delivery','Delivered','Cancelled'].map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select></div></div>`).join(''):'<p>No orders yet.</p>'}
+function saveProduct(){let id=$('pId').value||('p'+Date.now()),p={id,name:$('pName').value,cat:$('pCat').value,price:+$('pPrice').value,mrp:+$('pMrp').value,stock:+$('pStock').value,img:$('pImg').value,desc:$('pDesc').value};
+if(!p.name||!p.price)return alert('Name and price required');
+let i=products.findIndex(x=>x.id==id);if(i>=0)products[i]=p;else products.unshift(p);
+save();render();openAdmin();alert('Product saved')}
+function editProduct(id){let p=products.find(x=>x.id==id);$('pId').value=p.id;$('pName').value=p.name;$('pCat').value=p.cat;$('pPrice').value=p.price;$('pMrp').value=p.mrp;$('pStock').value=p.stock;$('pImg').value=p.img;$('pDesc').value=p.desc;window.scrollTo(0,0)}
+function deleteProduct(id){if(confirm('Delete this product?')){products=products.filter(p=>p.id!=id);save();render();openAdmin()}}
+render();
+</script></body></html>
